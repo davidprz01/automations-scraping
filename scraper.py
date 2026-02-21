@@ -40,7 +40,7 @@ SEL_RESULT_ITEMS   = 'a[href*="/maps/place/"]'
 SEL_PANEL          = 'div[role="main"]'
 SEL_NAME           = 'h1.DUwDvf'
 SEL_RATING         = 'div.F7nice span[aria-hidden="true"]'
-SEL_REVIEWS        = 'div.F7nice span[aria-label*="reseña"], div.F7nice span[aria-label*="review"]'
+SEL_REVIEWS        = 'div.F7nice > span:last-child span[role="img"]'
 SEL_ADDRESS        = 'button[data-item-id="address"] .Io6YTe'
 SEL_PHONE          = 'button[data-item-id^="phone"] .Io6YTe'
 SEL_WEBSITE        = 'a[data-item-id="authority"] .Io6YTe'
@@ -87,6 +87,7 @@ class GoogleMapsScraper:
                 "Chrome/121.0.0.0 Safari/537.36"
             ),
             locale="en-US",
+            extra_http_headers={"Accept-Language": "en-US,en;q=0.9"},
         )
         # Hide webdriver flag
         await context.add_init_script(
@@ -213,13 +214,19 @@ class GoogleMapsScraper:
         biz.phone   = await _text(SEL_PHONE)
         biz.website = await _text(SEL_WEBSITE)
 
-        # Review count
+        # Review count — parse text "(1,234)" which is locale-independent;
+        # fall back to aria-label if text has no digits.
         try:
             rev_el = page.locator(SEL_REVIEWS).first
             if await rev_el.count() > 0:
-                label = await rev_el.get_attribute("aria-label") or ""
-                nums = re.findall(r"[\d,]+", label)
-                biz.reviews = nums[0].replace(",", "") if nums else ""
+                text = (await rev_el.inner_text()).strip()
+                nums = re.findall(r"[\d,]+", text)
+                if nums:
+                    biz.reviews = nums[0].replace(",", "")
+                else:
+                    label = await rev_el.get_attribute("aria-label") or ""
+                    nums = re.findall(r"[\d,]+", label)
+                    biz.reviews = nums[0].replace(",", "") if nums else ""
         except Exception:
             pass
 

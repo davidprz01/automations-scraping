@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cd /c/Users/naran/Documents/automations/gscraper && python diagnose_reviews.py 2>&1)",
+      "Bash(which python3:*)",
+      "Bash(cd /c/Users/naran/Documents/automations/gscraper && py diagnose_reviews.py 2>&1)",
+      "Bash(cd /c/Users/naran/Documents/automations/gscraper && py scraper.py dentist \"New York\" --max 5 2>&1)",
+      "Bash(cd:*)"
+    ]
+  }
+}
